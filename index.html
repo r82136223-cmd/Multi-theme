@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Gold Seal QR Certificate</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body style="text-align:center;font-family:Arial;background:#eee;">
+
+<h2>Graduation Certificate Generator</h2>
+
+<input id="college" placeholder="College Name"><br><br>
+<input id="name" placeholder="Recipient Name"><br><br>
+<input id="degree" placeholder="Degree (e.g. BCA)"><br><br>
+<input id="major" placeholder="Major"><br><br>
+<input id="date" placeholder="Date of Convocation"><br><br>
+<input id="authority" placeholder="Authorised By"><br><br>
+
+<!-- 🔽 THEME OPTION -->
+<select id="theme">
+  <option value="blue">Royal Blue & Gold</option>
+  <option value="green">Emerald Green</option>
+  <option value="maroon">Maroon & Gold</option>
+  <option value="purple">Purple & Silver</option>
+  <option value="black">Black & Gold</option>
+</select><br><br>
+
+<button onclick="makePDF()">Download Certificate PDF</button>
+
+<!-- hidden QR -->
+<div id="qrcode" style="display:none;"></div>
+
+<script>
+function makePDF(){
+    const { jsPDF } = window.jspdf;
+
+    let college = collegeEl.value;
+    let name = nameEl.value;
+    let degree = degreeEl.value;
+    let major = majorEl.value;
+    let date = dateEl.value;
+    let authority = authorityEl.value;
+    let theme = document.getElementById("theme").value;
+
+    if(!college || !name || !degree || !major || !date || !authority){
+        alert("Please fill all details");
+        return;
+    }
+
+    // 🎨 THEME COLORS
+    let themes = {
+      blue:   {bg:[245,248,255], border:[30,58,138], name:[37,99,235]},
+      green:  {bg:[240,255,247], border:[22,101,52], name:[22,163,74]},
+      maroon: {bg:[255,245,245], border:[127,29,29], name:[185,28,28]},
+      purple: {bg:[250,245,255], border:[109,40,217], name:[124,58,237]},
+      black:  {bg:[255,255,255], border:[0,0,0], name:[180,83,9]}
+    };
+
+    let t = themes[theme];
+
+    // Create QR
+    document.getElementById("qrcode").innerHTML = "";
+    let qrText = `${college} | ${name} | ${degree} | ${major} | ${date}`;
+    new QRCode(document.getElementById("qrcode"), {
+        text: qrText,
+        width: 100,
+        height: 100
+    });
+
+    setTimeout(() => {
+        const qrCanvas = document.querySelector("#qrcode canvas");
+        const qrImg = qrCanvas.toDataURL("image/png");
+
+        const pdf = new jsPDF("l","mm","a4");
+
+        // Background
+        pdf.setFillColor(...t.bg);
+        pdf.rect(0,0,297,210,"F");
+
+        // Borders
+        pdf.setDrawColor(...t.border);
+        pdf.setLineWidth(2.5);
+        pdf.rect(10,10,277,190);
+        pdf.setDrawColor(212,175,55);
+        pdf.setLineWidth(0.8);
+        pdf.rect(16,16,265,178);
+
+        // College name
+        pdf.setFontSize(32);
+        pdf.setTextColor(...t.border);
+        pdf.text(college,148,36,null,null,"center");
+
+        // Title
+        pdf.setFontSize(20);
+        pdf.setTextColor(0,0,0);
+        pdf.text("CERTIFICATE OF GRADUATION",148,55,null,null,"center");
+
+        // Body
+        pdf.setFontSize(16);
+        pdf.text("This is to certify that",148,80,null,null,"center");
+
+        pdf.setFontSize(30);
+        pdf.setTextColor(...t.name);
+        pdf.text(name,148,100,null,null,"center");
+
+        pdf.setFontSize(16);
+        pdf.setTextColor(0,0,0);
+        pdf.text(
+          `has officially graduated with a ${degree} in ${major}.`,
+          148,120,{align:"center",maxWidth:240}
+        );
+
+        pdf.setFontSize(14);
+        pdf.setTextColor(80,80,80);
+        pdf.text(
+          "May this achievement be the stepping stone to a lifetime of success and meaningful impact.",
+          148,140,{align:"center",maxWidth:240}
+        );
+
+        // Date
+        pdf.setFontSize(14);
+        pdf.text(`Date of Convocation: ${date}`,30,168);
+
+        // Signature
+        pdf.line(210,168,260,168);
+        pdf.text(authority,235,178,null,null,"center");
+        pdf.setFontSize(12);
+        pdf.text("Authorised Signature",235,185,null,null,"center");
+
+        // 🏅 GOLD SEAL
+        pdf.setFillColor(212,175,55);
+        pdf.circle(50,110,15,"F");
+        pdf.setTextColor(255,255,255);
+        pdf.setFontSize(10);
+        pdf.text("OFFICIAL",50,108,null,null,"center");
+        pdf.text("SEAL",50,115,null,null,"center");
+
+        // 📱 QR CODE
+        pdf.addImage(qrImg,"PNG",240,90,30,30);
+        pdf.setFontSize(10);
+        pdf.setTextColor(0,0,0);
+        pdf.text("Scan to Verify",255,125,null,null,"center");
+
+        pdf.save("Gold_Seal_Graduation_Certificate.pdf");
+
+    },300);
+}
+
+// refs
+const collegeEl = document.getElementById("college");
+const nameEl = document.getElementById("name");
+const degreeEl = document.getElementById("degree");
+const majorEl = document.getElementById("major");
+const dateEl = document.getElementById("date");
+const authorityEl = document.getElementById("authority");
+</script>
+
+</body>
+</html>
